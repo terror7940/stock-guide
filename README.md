@@ -62,7 +62,7 @@
 
 - `index.html` — 앱 전체(HTML·CSS·JS 단일 파일, 외부 의존 없음)
 - `manifest.webmanifest` — PWA 이름·아이콘·테마(진한 에메랄드 `#0a5447`)
-- `sw.js` — 서비스워커, 캐시 이름 `stock-guide-v4` (HTML·JSON은 network-first, 아이콘은 cache-first)
+- `sw.js` — 서비스워커, 캐시 이름 `stock-guide-v5` (HTML·JSON은 network-first, 아이콘은 cache-first)
 - `icon-192.png` · `icon-512.png` — 앱 아이콘(차트 + 상승 화살표)
 - `data/stocks.json` — 후보 종목 데이터
 
