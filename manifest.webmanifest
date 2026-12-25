@@ -1,0 +1,26 @@
+{
+  "name": "주식 가이드",
+  "short_name": "주식 가이드",
+  "description": "국내(KOSPI·KOSDAQ) 저점 매수 후보를 업종 카테고리별로 정리한 정보 앱 — 성장성은 있는데 아직 덜 알려지고 주가가 눌린 종목",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#073448",
+  "theme_color": "#0a5447",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
