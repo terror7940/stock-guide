@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0a5447">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="./manifest.webmanifest?v=1">
+<link rel="manifest" href="./manifest.webmanifest?v=3">
 <link rel="icon" type="image/png" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <title>주식 가이드</title>
@@ -28,7 +28,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;-webkit-font-smoothing:antialiased;}
-body{padding-bottom:calc(64px + env(safe-area-inset-bottom));}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom));}
 .hide{display:none !important;}
 
 .ptr{height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:700;color:var(--accent);background:var(--bg);transition:height .18s ease;}
@@ -47,8 +47,24 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom));}
 .hero-note{margin-top:10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px 11px;font-size:12px;line-height:1.45;}
 
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;background:var(--surface);padding:4px;border-radius:14px;border:1px solid var(--line);margin-bottom:12px;box-shadow:var(--shadow);position:sticky;top:6px;z-index:30;}
-.tab-btn{border:none;background:transparent;color:var(--muted);font-size:11.5px;font-weight:700;padding:9px 2px;border-radius:10px;cursor:pointer;white-space:nowrap;}
+.tab-btn{border:none;background:transparent;color:var(--muted);font-size:11px;font-weight:700;padding:9px 1px;border-radius:10px;cursor:pointer;white-space:nowrap;position:relative;}
 .tab-btn.active{background:var(--accent);color:#fff;}
+.new-badge{position:absolute;top:1px;right:2px;background:#e03131;color:#fff;font-size:8px;font-weight:800;line-height:1;padding:2px 3px;border-radius:5px;letter-spacing:-.2px;}
+.top-notice{margin:0 0 10px;padding:9px 12px;border-radius:12px;background:var(--amber-soft);color:#8a5a00;font-size:11.5px;font-weight:700;line-height:1.45;text-align:center;}
+@media (prefers-color-scheme:dark){.top-notice{color:#ffd43b;}}
+.sc-tags .tag{max-width:100%;word-break:keep-all;}
+.sort-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;}
+.sort-chip{border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:8px;padding:6px 9px;font-size:12px;font-weight:700;cursor:pointer;}
+.sort-chip.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);}
+.picks{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.pick{text-align:left;background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:8px 9px;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;gap:2px;font-family:inherit;}
+.pick:active{transform:scale(.98);}
+.pick-k{font-size:10px;color:var(--muted);font-weight:700;line-height:1.25;}
+.pick b{font-size:12.5px;font-weight:800;line-height:1.25;}
+.pick-v{font-size:11.5px;font-weight:800;color:var(--accent);}
+.risk-banner{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:var(--amber-soft);border:1px solid #f0c36d;color:var(--ink);font-size:13px;font-weight:600;line-height:1.55;}
+.risk-banner b{display:block;font-size:11.5px;color:#b7791f;margin-bottom:3px;letter-spacing:.2px;}
+@media (prefers-color-scheme:dark){.risk-banner b{color:#ffd43b;}}
 
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:15px;margin-bottom:12px;box-shadow:var(--shadow);}
 .card-title{font-size:15px;font-weight:800;margin:0 0 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
@@ -160,14 +176,16 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom));}
     <div class="hero-note" id="heroNote">지수가 많이 눌린 구간 — 매출·성장성은 있는데 아직 덜 알려지고 주가가 크게 눌린 국내 종목을 업종별로 모아 둔 정보 정리 앱이에요.</div>
   </header>
 
+  <div class="top-notice" id="topNotice">⚠️ 기계적 스크리닝 결과이며 추천·보장이 아닙니다 · 기준일 <b id="baseDateTop">-</b></div>
+
   <nav class="tabs" role="tablist" aria-label="주식 가이드 탭">
-    <button class="tab-btn active" type="button" data-tab="list" role="tab">🎯 후보</button>
+    <button class="tab-btn active" type="button" data-tab="list" role="tab">🔥 추천 종목<span class="new-badge">신규</span></button>
     <button class="tab-btn" type="button" data-tab="detail" role="tab">📋 종목 상세</button>
     <button class="tab-btn" type="button" data-tab="watch" role="tab">⭐ 관심 <span id="watchCountTab"></span></button>
     <button class="tab-btn" type="button" data-tab="criteria" role="tab">⚖️ 기준</button>
   </nav>
 
-  <!-- TAB 1: 후보 목록 -->
+  <!-- TAB 1: 추천 종목 목록 -->
   <section id="tabList">
     <div class="card" style="padding:13px 14px;">
       <div class="chip-scroll" id="catChips"></div>
@@ -175,11 +193,18 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom));}
         <input class="search-input" id="stockSearch" type="search" placeholder="종목명 · 코드 · 업종 · 이유 검색" autocomplete="off">
         <button class="search-clear" id="searchClear" type="button" aria-label="지우기">×</button>
       </div>
+      <div class="sort-row" id="sortChips">
+        <button type="button" class="sort-chip active" data-sort="default">기본순</button>
+        <button type="button" class="sort-chip" data-sort="drawdown">낙폭 큰 순</button>
+        <button type="button" class="sort-chip" data-sort="per">PER 낮은 순</button>
+        <button type="button" class="sort-chip" data-sort="growth" title="2026년 3분기 영업이익 전년 대비 성장률 기준">성장률 높은 순</button>
+      </div>
       <div class="card-note" id="listNote" style="margin-top:8px;">-</div>
     </div>
     <div id="errBannerList"></div>
+    <div id="aiPicks"></div>
     <div id="stockList"></div>
-    <div class="disclaimer">※ 아래 수치는 공개 정보 기준의 참고 지표이며, 투자 권유가 아니에요.</div>
+    <div class="disclaimer">※ 기준일 2026-12-24(목) 종가 기준 기계적 스크리닝 결과이며, 추천·수익 보장이 아니에요.</div>
   </section>
 
   <!-- TAB 2: 종목 상세 -->
@@ -216,13 +241,21 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom));}
       <div class="disclaimer" style="text-align:left;padding:8px 0 0;">※ 위 기준을 모두 수치로 비교해 종합한 뒤, 큰 업종 카테고리별로 2~3종목씩 나눠 정리했어요. 순위는 "앞으로 오를 확률"이 아니라 "지금 조건에 얼마나 가까운가"를 뜻해요.</div>
     </div>
 
+    <div class="card" id="marketCard">
+      <div class="card-title"><span>📊 시장 상황 — 왜 '저점'인가</span><span class="card-note" id="marketDate">-</span></div>
+      <div id="marketTable"></div>
+      <div class="card-note" id="marketNote" style="margin-top:8px;"></div>
+    </div>
+
     <div class="card">
       <div class="card-title"><span>📐 지표 읽는 법</span></div>
       <table class="kv-table">
         <tr><th>52주 고점 대비</th><td>지난 1년 최고가에서 지금 주가가 얼마나 내려왔는지(음수가 클수록 많이 눌림)</td></tr>
         <tr><th>최근 1·3·6개월 수익률</th><td>그 기간 동안 주가가 얼마나 올랐(+)거나 내렸(-)는지</td></tr>
         <tr><th>매출·영업이익 성장률</th><td>최근 사업보고서·분기보고서 기준 전년 대비 증가율</td></tr>
-        <tr><th>PER · PBR</th><td>PER = 주가 ÷ 주당순이익, PBR = 주가 ÷ 주당순자산. 적자면 PER은 "-"</td></tr>
+        <tr><th>PER · PBR</th><td>PER = 주가 ÷ 주당순이익(1년치 이익 대비 몇 배인가), PBR = 주가 ÷ 주당순자산. 적자면 PER은 "-". 낮을수록 싸다는 뜻</td></tr>
+        <tr><th>영업이익률</th><td>매출에서 남은 영업이익의 비율. 높을수록 장사로 돈을 잘 버는 것</td></tr>
+        <tr><th>ROE · 부채비율</th><td>ROE = 내 돈으로 얼마나 벌었나(높을수록 좋음), 부채비율 = 빚 ÷ 자기자본</td></tr>
         <tr><th>평균 거래대금</th><td>하루 평균 얼마어치가 거래됐는지. 너무 작으면 사고팔기 어려움</td></tr>
       </table>
       <div class="card-note" style="margin-top:8px;">색상: <span style="color:var(--up);font-weight:800;">빨강 = 상승(+)</span> · <span style="color:var(--down);font-weight:800;">파랑 = 하락(−)</span> (국내 주식 관례)</div>
@@ -231,20 +264,22 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom));}
     <div class="card" id="sourceCard">
       <div class="card-title"><span>🗂 데이터 출처·기준일</span></div>
       <table class="kv-table" id="sourceTable"></table>
+      <div class="card-note" id="nextUpdateNote" style="margin-top:8px;">다음 갱신은 스크리닝을 새로 돌릴 때예요.</div>
       <div class="disclaimer" style="text-align:left;padding:10px 0 0;">이 앱은 종목 추천이나 투자 권유가 아니라, 공개된 수치를 한곳에 정리해 보여 주는 정보 정리 도구예요. "앞으로 오를 것 같다"는 기대는 보장이 아니며, 최종 투자 판단과 책임은 본인에게 있어요. 시세·재무 수치는 기준일 이후 달라질 수 있으니 실제 주문 전 증권사 앱(HTS·MTS)에서 최신 수치를 꼭 확인하세요.</div>
     </div>
   </section>
 </div>
 
-<div class="footbar">※ 투자 판단은 본인 몫이며, 이 앱은 정보 정리 도구입니다. 수익을 보장하지 않아요.</div>
+<div class="footbar" id="footbar">※ 투자 판단은 본인 몫이며, 이 앱은 정보 정리 도구입니다.</div>
 
 <script>
-const APP_VERSION = "1";
+const APP_VERSION = "3";
 const WATCH_KEY = "stock_guide_watch_v1";
 const LAST_KEY = "stock_guide_last_v1";
 const TAB_KEY = "stock_guide_tab_v1";
 let DATA = null;
 let activeCat = "all";
+let sortMode = "default";
 let searchQ = "";
 let selectedId = null;
 let listError = "";
@@ -383,12 +418,53 @@ function renderChips(){
 
 function filteredStocks(){
   const q = searchQ.trim().toLowerCase();
-  return stocksAll().filter((s) => {
+  const list = stocksAll().filter((s) => {
     if (activeCat !== "all" && s.category !== activeCat) return false;
     if (!q) return true;
     const hay = [s.name, s.code, s.market, catName(s.category), s.reason, s.risk, s.sector].join(" ").toLowerCase();
     return hay.includes(q);
   });
+  if (sortMode === "drawdown") {
+    list.sort((a, b) => {
+      const x = toNum(a.drawdown_52w), y = toNum(b.drawdown_52w);
+      if (x === null) return 1; if (y === null) return -1; return x - y;
+    });
+  } else if (sortMode === "per") {
+    list.sort((a, b) => {
+      const x = toNum(a.per), y = toNum(b.per);
+      if (x === null || x <= 0) return 1; if (y === null || y <= 0) return -1; return x - y;
+    });
+  } else if (sortMode === "growth") {
+    list.sort((a, b) => {
+      const x = growth3q(a), y = growth3q(b);
+      if (x === null) return 1; if (y === null) return -1; return y - x;
+    });
+  }
+  return list;
+}
+
+function tailPct(v){
+  if (!hasVal(v)) return null;
+  const parts = String(v).split("/");
+  return toNum(parts[parts.length - 1].trim());
+}
+function growth3q(s){ return tailPct(s.operating_growth); }
+const SORT_LABEL = { default: "기본순", drawdown: "낙폭 큰 순", per: "PER 낮은 순", growth: "성장률 높은 순" };
+
+function renderPicks(){
+  const box = $("aiPicks");
+  const all = stocksAll();
+  if (!all.length) { box.innerHTML = ""; return; }
+  const dd = all.filter((s) => toNum(s.drawdown_52w) !== null).slice().sort((a, b) => toNum(a.drawdown_52w) - toNum(b.drawdown_52w))[0];
+  const per = all.filter((s) => toNum(s.per) !== null && toNum(s.per) > 0).slice().sort((a, b) => toNum(a.per) - toNum(b.per))[0];
+  const gr = all.filter((s) => growth3q(s) !== null).slice().sort((a, b) => growth3q(b) - growth3q(a))[0];
+  const tiles = [];
+  if (dd) tiles.push(`<button type="button" class="pick" data-open="${esc(stockId(dd))}"><span class="pick-k">📉 가장 많이 눌림</span><b>${esc(dd.name)}</b><span class="pick-v">${esc(fmtPct(dd.drawdown_52w))} (52주 고점 대비)</span></button>`);
+  if (per) tiles.push(`<button type="button" class="pick" data-open="${esc(stockId(per))}"><span class="pick-k">💰 가장 싼 PER</span><b>${esc(per.name)}</b><span class="pick-v">PER ${esc(fmtRatio(per.per))}</span></button>`);
+  if (gr) tiles.push(`<button type="button" class="pick" data-open="${esc(stockId(gr))}"><span class="pick-k">🚀 성장률 1위 (3Q26)</span><b>${esc(gr.name)}</b><span class="pick-v">영업이익 ${esc(fmtPct(growth3q(gr)))} YoY</span></button>`);
+  if (!tiles.length) { box.innerHTML = ""; return; }
+  box.innerHTML = `<div class="card" style="padding:13px 14px;"><div class="card-title" style="margin-bottom:8px;"><span>🤖 경우의 수로 본 추천 3</span><span class="card-note">눌러서 상세 보기</span></div><div class="picks">${tiles.join("")}</div><div class="card-note" style="margin-top:8px;">낙폭·저평가·성장 중 어떤 기준으로 볼지에 따라 눈에 들어오는 종목이 달라요.</div></div>`;
+  box.querySelectorAll("[data-open]").forEach((el) => { el.onclick = () => openDetail(el.dataset.open); });
 }
 
 function renderList(){
@@ -401,7 +477,7 @@ function renderList(){
     return;
   }
   if (!all.length) {
-    wrap.innerHTML = `<div class="card empty"><span class="big">🗂</span>아직 불러온 후보 목록이 없어요.<br>기준 데이터가 준비되면 자동으로 표시돼요.</div>`;
+    wrap.innerHTML = `<div class="card empty"><span class="big">🗂</span>아직 불러온 추천 종목이 없어요.<br>기준 데이터가 준비되면 자동으로 표시돼요.</div>`;
     $("listNote").textContent = "후보 0종목";
     return;
   }
@@ -411,7 +487,7 @@ function renderList(){
     return;
   }
   wrap.innerHTML = stocks.map(cardHtml).join("");
-  $("listNote").textContent = `표시 ${stocks.length} / 전체 ${all.length}종목 · ${catsAll().filter((c)=>all.some((s)=>s.category===c.id)).length}개 업종`;
+  $("listNote").textContent = `표시 ${stocks.length} / 전체 ${all.length}종목 · ${catsAll().filter((c)=>all.some((s)=>s.category===c.id)).length}개 업종${sortMode !== "default" ? " · " + SORT_LABEL[sortMode] : ""}`;
   bindCards(wrap);
 }
 
@@ -437,7 +513,7 @@ function renderDetail(){
   const box = $("detailBody");
   const s = selectedId ? findStock(selectedId) : null;
   if (!s) {
-    box.innerHTML = `<div class="card empty"><span class="big">📋</span>후보 탭에서 종목 카드를 누르면<br>여기에 상세 지표가 펼쳐져요.</div>`;
+    box.innerHTML = `<div class="card empty"><span class="big">📋</span>추천 종목 탭에서 종목 카드를 누르면<br>여기에 상세 지표가 펼쳐져요.</div>`;
     return;
   }
   const id = stockId(s);
@@ -464,6 +540,8 @@ function renderDetail(){
     </div>
   </div>
 
+  ${hasVal(s.risk) ? `<div class="risk-banner"><b>⚠️ 핵심 리스크 — 매수 전 꼭 확인</b>${esc(s.risk)}</div>` : ""}
+
   <div class="card">
     <div class="card-title"><span>📉 눌림 정도</span><span class="card-note">52주 고점 대비</span></div>
     <div class="dd-wrap">
@@ -475,14 +553,23 @@ function renderDetail(){
       <div class="stat"><div class="stat-k">최근 3개월</div><div class="stat-v ${pctClass(s.return_3m)}">${esc(fmtPct(s.return_3m))}</div></div>
       <div class="stat"><div class="stat-k">최근 6개월</div><div class="stat-v ${pctClass(s.return_6m)}">${esc(fmtPct(s.return_6m))}</div></div>
     </div>
+    <table class="kv-table" style="margin-top:10px;">
+      ${hasVal(s.high_52w)||hasVal(s.low_52w) ? `<tr><th>52주 최고 / 최저</th><td>${esc(hasVal(s.high_52w) ? fmtPrice(s.high_52w) : "-")} / ${esc(hasVal(s.low_52w) ? fmtPrice(s.low_52w) : "-")}</td></tr>` : ""}
+      ${hasVal(s.return_12m) ? `<tr><th>최근 12개월</th><td class="${pctClass(s.return_12m)}">${esc(fmtPct(s.return_12m))}</td></tr>` : ""}
+      ${hasVal(s.recent20_eok) ? `<tr><th>최근 20일 평균 거래대금</th><td>${esc(fmtEok(s.recent20_eok))}${hasVal(s.recent20_ratio) ? ` <span style="color:var(--muted);font-weight:600;">(60일 평균의 ${esc(String(s.recent20_ratio))}배)</span>` : ""}</td></tr>` : ""}
+    </table>
   </div>
 
   <div class="card">
-    <div class="card-title"><span>📈 실적 성장</span><span class="card-note">최근 공시 기준</span></div>
+    <div class="card-title"><span>📈 실적 성장</span><span class="card-note">2025 연간 / 2026 3분기 YoY</span></div>
     <table class="kv-table">
       <tr><th>매출 성장률</th><td>${esc(fmtText(s.revenue_growth))}</td></tr>
       <tr><th>영업이익 성장률</th><td>${esc(fmtText(s.operating_growth))}</td></tr>
       ${hasVal(s.op_margin) ? `<tr><th>영업이익률</th><td>${esc(String(s.op_margin))}</td></tr>` : ""}
+      ${hasVal(s.recent_q) ? `<tr><th>최근 분기 (3Q26)</th><td>${esc(String(s.recent_q))}</td></tr>` : ""}
+      ${hasVal(s.cumulative) ? `<tr><th>2026년 누적</th><td>${esc(String(s.cumulative))}</td></tr>` : ""}
+      ${hasVal(s.outlook) ? `<tr><th>2026E 컨센서스</th><td>${esc(String(s.outlook))}</td></tr>` : ""}
+      ${hasVal(s.roe) ? `<tr><th>ROE (2025)</th><td>${esc(String(s.roe))}</td></tr>` : ""}
       ${hasVal(s.debt_ratio) ? `<tr><th>부채비율</th><td>${esc(String(s.debt_ratio))}</td></tr>` : ""}
       ${extra.map((x) => `<tr><th>${esc(x.k)}</th><td>${esc(x.v)}</td></tr>`).join("")}
     </table>
@@ -491,17 +578,22 @@ function renderDetail(){
   <div class="card">
     <div class="card-title"><span>💰 밸류에이션·유동성</span></div>
     <table class="kv-table">
-      <tr><th>PER</th><td>${esc(fmtRatio(s.per))}</td></tr>
+      <tr><th>PER</th><td>${esc(fmtRatio(s.per))}${hasVal(s.per_note) ? ` <span style="color:var(--muted);font-weight:600;">${esc(String(s.per_note))}</span>` : ""}</td></tr>
       <tr><th>PBR</th><td>${esc(fmtRatio(s.pbr))}</td></tr>
       <tr><th>시가총액</th><td>${esc(fmtEok(s.market_cap_eok))}</td></tr>
-      <tr><th>평균 거래대금</th><td>${esc(hasVal(s.avg_trade_value_eok) ? fmtEok(s.avg_trade_value_eok) : "-")}</td></tr>
+      <tr><th>평균 거래대금 (60일)</th><td>${esc(hasVal(s.avg_trade_value_eok) ? fmtEok(s.avg_trade_value_eok) : "-")}</td></tr>
+      ${hasVal(s.dividend) ? `<tr><th>배당수익률</th><td>${esc(String(s.dividend))}</td></tr>` : ""}
+      ${hasVal(s.foreign) ? `<tr><th>외국인 보유율</th><td>${esc(String(s.foreign))}</td></tr>` : ""}
+      ${hasVal(s.coverage) ? `<tr><th>애널리스트 커버리지</th><td>${esc(String(s.coverage))}</td></tr>` : ""}
+      ${hasVal(s.target_price) ? `<tr><th>목표주가 (컨센서스)</th><td>${esc(String(s.target_price))}</td></tr>` : ""}
       <tr><th>현재가 (기준일)</th><td>${esc(hasVal(s.price) ? fmtPrice(s.price) : "-")} <span style="color:var(--muted);font-weight:600;">(${esc(baseDate)})</span></td></tr>
       ${hasVal(s.market) ? `<tr><th>상장 시장</th><td>${esc(String(s.market).toUpperCase())}</td></tr>` : ""}
     </table>
   </div>
 
-  ${hasVal(s.reason) ? `<div class="card" style="padding:14px 15px;"><div class="sec-title">💡 왜 후보에 담겼나</div><div style="font-size:13.5px;line-height:1.6;">${esc(s.reason)}</div></div>` : ""}
-  ${hasVal(s.risk) ? `<div class="card" style="padding:14px 15px;"><div class="sec-title" style="color:var(--amber);">⚠️ 꼭 봐야 할 리스크</div><div style="font-size:13.5px;line-height:1.6;">${esc(s.risk)}</div></div>` : ""}
+  ${hasVal(s.business) ? `<div class="card" style="padding:14px 15px;"><div class="sec-title">🏢 어떤 회사인가</div><div style="font-size:13px;line-height:1.65;">${esc(s.business)}</div></div>` : ""}
+
+  ${hasVal(s.reason) ? `<div class="card" style="padding:14px 15px;"><div class="sec-title">💡 왜 추천 종목에 담겼나</div><div style="font-size:13.5px;line-height:1.6;">${esc(s.reason)}</div></div>` : ""}
   ${hasVal(s.source_note) ? `<div class="card-note" style="padding:0 4px 10px;">출처 메모: ${esc(s.source_note)}</div>` : ""}
   <div class="disclaimer">※ 기준일(${esc(baseDate)}) 공개 수치 기준이에요. 그 뒤 주가·실적은 달라질 수 있고, 투자 판단은 본인 몫이에요.</div>`;
   box.querySelectorAll("[data-star]").forEach((b) => {
@@ -515,7 +607,7 @@ function renderWatch(){
   const items = w.map(findStock).filter(Boolean);
   $("watchCountNote").textContent = items.length + "개";
   if (!items.length) {
-    box.innerHTML = `<div class="card empty"><span class="big">⭐</span>아직 관심 종목이 없어요.<br>후보 카드나 상세 화면의 ☆ 를 누르면 여기에 담겨요.</div>`;
+    box.innerHTML = `<div class="card empty"><span class="big">⭐</span>아직 관심 종목이 없어요.<br>추천 종목 카드나 상세 화면의 ☆ 를 누르면 여기에 담겨요.</div>`;
     return;
   }
   box.innerHTML = items.map(cardHtml).join("");
@@ -527,13 +619,21 @@ function renderCriteria(){
   const base = DATA.base_date || "-";
   $("criteriaDate").textContent = "기준일 " + base;
   const rows = [
-    ["데이터 기준일", base],
-    ["후보 종목 수", stocksAll().length + "종목"],
+    ["데이터 기준일", DATA.base_date_label || base],
+    ["추천 종목 수", stocksAll().length + "종목"],
     ["업종 카테고리", catsAll().map((c) => (c.emoji ? c.emoji + " " : "") + c.name).join(" · ") || "-"],
     ["출처", DATA.source || "-"],
     ["갱신", DATA.updated_at || "-"]
   ];
   $("sourceTable").innerHTML = rows.map((r) => `<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join("");
+  const mkt = Array.isArray(DATA.market) ? DATA.market : [];
+  $("marketDate").textContent = base;
+  if (mkt.length) {
+    $("marketTable").innerHTML = `<table class="kv-table">${mkt.map((m) => `<tr><th>${esc(m.name)}</th><td>${esc(hasVal(m.close) ? Number(m.close).toLocaleString("ko-KR") : "-")} <span style="color:var(--muted);font-weight:600;">· 고점 대비</span> <span style="color:var(--down);">${esc(fmtPct(m.drawdown_52w))}</span></td></tr><tr><th style="padding-top:0;font-size:11.5px;border-bottom:none;">${esc(m.name)} 최근 수익률</th><td style="padding-top:0;border-bottom:1px solid var(--line);font-size:12px;">1개월 <span class="${pctClass(m.return_1m)}">${esc(fmtPct(m.return_1m))}</span> · 3개월 <span class="${pctClass(m.return_3m)}">${esc(fmtPct(m.return_3m))}</span> · 6개월 <span class="${pctClass(m.return_6m)}">${esc(fmtPct(m.return_6m))}</span></td></tr>`).join("")}</table>`;
+  } else {
+    $("marketTable").innerHTML = "";
+  }
+  $("marketNote").textContent = DATA.market_description || "";
 }
 
 function renderHeader(){
@@ -542,6 +642,9 @@ function renderHeader(){
   const n = stocksAll().length;
   const c = catsAll().filter((x) => stocksAll().some((s) => s.category === x.id)).length;
   $("heroSub").textContent = `국내 저점 매수 후보 · 기준일 ${base} · ${n}종목 · ${c}개 업종`;
+  $("baseDateTop").textContent = DATA.base_date_label || base;
+  const fb = $("footbar");
+  if (fb) fb.textContent = `기준일 ${DATA.base_date_label || base} · 다음 갱신은 스크리닝을 새로 돌릴 때 · 투자 판단은 본인 몫이며 정보 정리 도구입니다.`;
   if (hasVal(DATA.market_note)) $("heroNote").textContent = DATA.market_note;
 }
 
@@ -549,6 +652,7 @@ function renderAll(){
   markWatchTab();
   renderHeader();
   renderChips();
+  renderPicks();
   renderList();
   renderDetail();
   renderWatch();
@@ -576,6 +680,13 @@ async function loadData(){
 }
 
 document.querySelectorAll(".tab-btn").forEach((b) => { b.onclick = () => switchTab(b.dataset.tab); });
+document.querySelectorAll("#sortChips [data-sort]").forEach((b) => {
+  b.onclick = () => {
+    sortMode = b.dataset.sort;
+    document.querySelectorAll("#sortChips [data-sort]").forEach((x) => x.classList.toggle("active", x === b));
+    renderList();
+  };
+});
 $("stockSearch").addEventListener("input", () => {
   searchQ = $("stockSearch").value;
   $("searchClear").style.display = searchQ ? "block" : "none";
