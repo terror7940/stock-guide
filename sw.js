@@ -1,11 +1,12 @@
-const CACHE_NAME = "stock-guide-v6";
+const CACHE_NAME = "stock-guide-v7";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./icon-192.png",
   "./icon-512.png",
-  "./data/stocks.json"
+  "./data/stocks.json",
+  "./data/charts.json"
 ];
 
 self.addEventListener("install", (event) => {
@@ -23,32 +24,42 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-  const url = event.request.url;
-  // Network-first for the stock data so an updated JSON shows up right away; cache as offline fallback
-  if (url.includes("/data/stocks.json")) {
+  const req = event.request;
+  if (req.method !== "GET") return;
+  const url = req.url;
+
+  // Network-first for market data (query strings like ?t=123 included) so fresh prices/charts show up right away.
+  // Offline fallback ignores the cache-busting query string and uses the last stored copy.
+  if (url.includes("/data/stocks.json") || url.includes("/data/charts.json")) {
     event.respondWith(
-      fetch(event.request).then((res) => {
+      fetch(req, { cache: "no-store" }).then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          const key = new URL(req.url);
+          key.search = "";
+          caches.open(CACHE_NAME).then((cache) => cache.put(key.href, copy));
         }
         return res;
-      }).catch(() => caches.match(event.request))
+      }).catch(() =>
+        caches.match(req, { ignoreSearch: true }).then((cached) => cached || caches.match(new URL(req.url).pathname, { ignoreSearch: true }))
+      )
     );
     return;
   }
+
   // Network-first for HTML so installed PWAs pick up updates right away
-  if (event.request.mode === "navigate" || url.endsWith("/index.html") || url.endsWith("/")) {
+  if (req.mode === "navigate" || url.split("?")[0].endsWith("/index.html") || url.split("?")[0].endsWith("/")) {
     event.respondWith(
-      fetch(event.request).then((res) => {
+      fetch(req).then((res) => {
         const copy = res.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
         return res;
-      }).catch(() => caches.match(event.request))
+      }).catch(() => caches.match(req, { ignoreSearch: true }))
     );
     return;
   }
+
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    caches.match(req, { ignoreSearch: true }).then((cached) => cached || fetch(req))
   );
 });

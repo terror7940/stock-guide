@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0a5447">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="./manifest.webmanifest?v=6">
+<link rel="manifest" href="./manifest.webmanifest?v=7">
 <link rel="icon" type="image/png" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <title>주식 가이드</title>
@@ -157,6 +157,60 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom));}
 .disclaimer{font-size:11.5px;color:var(--muted);line-height:1.55;text-align:center;padding:6px 10px 10px;}
 .footbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:8px 14px calc(8px + env(safe-area-inset-bottom));font-size:11px;color:var(--muted);text-align:center;line-height:1.4;}
 .err-banner{margin-bottom:10px;padding:10px 12px;border-radius:12px;background:var(--amber-soft);color:var(--amber);font-size:12.5px;font-weight:700;line-height:1.45;}
+
+/* ===== v7: 실시간 시세·등락·차트 ===== */
+:root{--chart-up:#dc2626;--chart-down:#2563eb;--chart-flat:#6b7280;--chart-up-soft:rgba(220,38,38,.10);--chart-down-soft:rgba(37,99,235,.10);}
+@media (prefers-color-scheme:dark){:root{--chart-up:#f87171;--chart-down:#60a5fa;--chart-flat:#9ca3af;--chart-up-soft:rgba(248,113,113,.16);--chart-down-soft:rgba(96,165,250,.16);}}
+.hero-status{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap;}
+.hero-updated{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.24);border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:800;}
+.hero-updated .dot{width:6px;height:6px;border-radius:50%;background:#8dffd0;box-shadow:0 0 0 3px rgba(141,255,208,.22);flex:0 0 auto;}
+.refresh-btn{display:inline-flex;align-items:center;gap:4px;}
+.refresh-btn .ico{display:inline-block;}
+.refresh-btn.spinning .ico{animation:refreshspin .8s linear infinite;}
+.refresh-btn:disabled{opacity:.7;}
+@keyframes refreshspin{to{transform:rotate(360deg);}}
+.toast{position:fixed;left:50%;bottom:calc(62px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(8px);background:#0a5447;color:#fff;font-size:12.5px;font-weight:800;padding:8px 15px;border-radius:999px;box-shadow:0 4px 16px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:60;max-width:90vw;text-align:center;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.chg{font-size:12.5px;font-weight:800;white-space:nowrap;}
+.chg.up{color:var(--chart-up);} .chg.down{color:var(--chart-down);} .chg.flat{color:var(--chart-flat);}
+.status-pill{display:inline-block;font-size:10.5px;font-weight:800;padding:2px 6px;border-radius:6px;border:1px solid var(--line);background:var(--surface2);color:var(--muted);vertical-align:middle;line-height:1.25;}
+.status-pill.open{color:#c2410c;border-color:#fdba74;background:#fff3e6;}
+@media (prefers-color-scheme:dark){.status-pill.open{color:#fdba74;border-color:#7c4a1e;background:#33210f;}}
+.sc-price-row{align-items:flex-start;justify-content:space-between;}
+.sc-price-main{display:flex;flex-direction:column;gap:3px;min-width:0;}
+.sc-price-line{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;}
+.sc-spark{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:92px;}
+.spark{width:92px;height:32px;display:block;overflow:visible;}
+.spark.up{color:var(--chart-up);} .spark.down{color:var(--chart-down);} .spark.flat{color:var(--chart-flat);}
+.spark-lbl{font-size:10.5px;font-weight:800;white-space:nowrap;}
+.spark-lbl.up{color:var(--chart-up);} .spark-lbl.down{color:var(--chart-down);} .spark-lbl.flat{color:var(--chart-flat);}
+.naver-link{color:var(--accent);font-weight:800;font-size:11.5px;text-decoration:none;border:1px solid var(--line);background:var(--surface2);border-radius:8px;padding:5px 9px;display:inline-flex;align-items:center;gap:3px;}
+.naver-link:active{transform:scale(.97);}
+.detail-chg{margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.detail-chg .chg{font-size:17px;}
+.chart-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:3px;margin:10px 0;}
+.chart-tab{border:none;background:transparent;color:var(--muted);font-size:12.5px;font-weight:800;padding:8px 2px;border-radius:8px;cursor:pointer;font-family:inherit;}
+.chart-tab.active{background:var(--accent);color:#fff;}
+.chart-summary{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;}
+.chg-pill{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:900;padding:4px 10px;border-radius:999px;white-space:nowrap;}
+.chg-pill.up{color:var(--chart-up);background:var(--chart-up-soft);border:1px solid color-mix(in srgb,var(--chart-up) 32%,transparent);}
+.chg-pill.down{color:var(--chart-down);background:var(--chart-down-soft);border:1px solid color-mix(in srgb,var(--chart-down) 32%,transparent);}
+.chg-pill.flat{color:var(--chart-flat);background:var(--surface2);border:1px solid var(--line);}
+.chart-fig{position:relative;width:100%;margin-top:4px;}
+.chart-svg{width:100%;height:auto;display:block;touch-action:pan-y;user-select:none;-webkit-user-select:none;}
+.chart-svg.up{color:var(--chart-up);} .chart-svg.down{color:var(--chart-down);} .chart-svg.flat{color:var(--chart-flat);}
+.ch-txt{font-size:10.5px;font-weight:700;fill:var(--muted);}
+.ch-halo{paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round;}
+.chart-range{font-size:12px;color:var(--muted);font-weight:600;line-height:1.45;}
+.chart-range b{color:var(--ink);}
+.chart-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;}
+.chart-tip{position:absolute;top:0;left:0;transform:translate(-50%,-105%);background:var(--ink);color:var(--surface);font-size:11px;font-weight:700;padding:5px 8px;border-radius:8px;pointer-events:none;white-space:nowrap;opacity:0;transition:opacity .12s;z-index:5;line-height:1.35;}
+.chart-tip.show{opacity:1;}
+.chart-tip b{display:block;font-size:11.5px;}
+.chart-empty{padding:26px 10px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.5;background:var(--surface2);border:1px dashed var(--line);border-radius:12px;}
+.mkt-close{font-size:14.5px;font-weight:900;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;justify-content:flex-end;}
+.mkt-sub{font-size:11.5px;color:var(--muted);font-weight:600;margin-top:2px;}
+.mkt-sub .up{color:var(--chart-up);} .mkt-sub .down{color:var(--chart-down);}
 </style>
 </head>
 <body>
@@ -172,12 +226,15 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom));}
         <div class="hero-title" id="heroTitle">📊 주식 가이드</div>
         <div class="hero-sub" id="heroSub">국내 저점 매수 후보 불러오는 중…</div>
       </div>
-      <button class="refresh-btn" id="refreshBtn" type="button">↻ 새로고침</button>
+      <button class="refresh-btn" id="refreshBtn" type="button"><span class="ico" aria-hidden="true">🔄</span> 새로고침</button>
+    </div>
+    <div class="hero-status">
+      <span class="hero-updated" id="updatedLine"><span class="dot"></span>시세 불러오는 중…</span>
     </div>
     <div class="hero-note" id="heroNote">지수가 많이 눌린 구간 — 매출·성장성은 있는데 아직 덜 알려지고 주가가 크게 눌린 국내 종목을 업종별로 모아 둔 정보 정리 앱이에요.</div>
   </header>
 
-  <div class="top-notice" id="topNotice">⚠️ 기계적 스크리닝 결과이며 추천·보장이 아닙니다 · 기준일 <b id="baseDateTop">-</b></div>
+  <div class="top-notice" id="topNotice">⚠️ 기계적 스크리닝 결과이며 추천·보장이 아닙니다 · 시세 <b id="baseDateTop">-</b> 기준</div>
 
   <nav class="tabs" role="tablist" aria-label="주식 가이드 탭">
     <button class="tab-btn active has-badge" type="button" data-tab="list" role="tab">🔥 추천 종목<span class="new-badge">신규</span></button>
@@ -206,7 +263,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom));}
     <div id="errBannerList"></div>
     <div id="aiPicks"></div>
     <div id="stockList"></div>
-    <div class="disclaimer">※ 기준일 2026-12-24(목) 종가 기준 기계적 스크리닝 결과이며, 추천·수익 보장이 아니에요.</div>
+    <div class="disclaimer" id="listDisclaimer">※ 기계적 스크리닝 결과이며, 추천·수익 보장이 아니에요.</div>
   </section>
 
   <!-- TAB 2: 종목 상세 -->
@@ -266,25 +323,38 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom));}
     <div class="card" id="sourceCard">
       <div class="card-title"><span>🗂 데이터 출처·기준일</span></div>
       <table class="kv-table" id="sourceTable"></table>
-      <div class="card-note" id="nextUpdateNote" style="margin-top:8px;">다음 갱신은 스크리닝을 새로 돌릴 때예요.</div>
-      <div class="disclaimer" style="text-align:left;padding:10px 0 0;">이 앱은 종목 추천이나 투자 권유가 아니라, 공개된 수치를 한곳에 정리해 보여 주는 정보 정리 도구예요. "앞으로 오를 것 같다"는 기대는 보장이 아니며, 최종 투자 판단과 책임은 본인에게 있어요. 시세·재무 수치는 기준일 이후 달라질 수 있으니 실제 주문 전 증권사 앱(HTS·MTS)에서 최신 수치를 꼭 확인하세요.</div>
+      <div class="card-note" id="nextUpdateNote" style="margin-top:8px;">다음 갱신은 스크리닝을 새로 돌릴 때예요.</div>      <div class="disclaimer" style="text-align:left;padding:10px 0 0;">이 앱은 종목 추천이나 투자 권유가 아니라, 공개된 수치를 한곳에 정리해 보여 주는 정보 정리 도구예요. "앞으로 오를 것 같다"는 기대는 보장이 아니며, 최종 투자 판단과 책임은 본인에게 있어요. 시세·재무 수치는 기준일 이후 달라질 수 있으니 실제 주문 전 증권사 앱(HTS·MTS)에서 최신 수치를 꼭 확인하세요.</div>
     </div>
   </section>
 </div>
 
 <div class="footbar" id="footbar">※ 투자 판단은 본인 몫이며, 이 앱은 정보 정리 도구입니다.</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-const APP_VERSION = "6";
+const APP_VERSION = "7";
 const WATCH_KEY = "stock_guide_watch_v1";
 const LAST_KEY = "stock_guide_last_v1";
 const TAB_KEY = "stock_guide_tab_v1";
+const PERIOD_LABEL = { "30m": "30분", "60m": "60분", day: "일", week: "주", month: "월" };
+const PERIOD_ORDER = ["30m", "60m", "day", "week", "month"];
+const PERIOD_NOTE = {
+  "30m": "30분봉 — 네이버 1분 체결 시세(정규장+시간외)를 30분 단위로 묶어 계산",
+  "60m": "60분봉 — 네이버 1분 체결 시세(정규장+시간외)를 60분 단위로 묶어 계산",
+  day: "일봉 — 최근 60거래일 종가",
+  week: "주봉 — 최근 52주 종가",
+  month: "월봉 — 최근 24개월 종가"
+};
+const CHART_PAD = { l: 6, r: 6, t: 18, b: 34 };
 let DATA = null;
+let CHARTS = null;
+let chartPeriod = "day";
 let activeCat = "all";
 let sortMode = "default";
 let searchQ = "";
 let selectedId = null;
 let listError = "";
+let refreshing = false;
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
@@ -329,6 +399,81 @@ function pctClass(v){
   return n > 0 ? "up" : (n < 0 ? "down" : "");
 }
 
+/* ===== v7 helpers: 시세 표시·등락·차트·네이버 링크 ===== */
+function naverStockUrl(code){
+  return code ? "https://m.stock.naver.com/domestic/stock/" + encodeURIComponent(code) + "/total" : "";
+}
+function shortUpdated(v){
+  if (!hasVal(v)) return "-";
+  const m = String(v).match(/^\d{4}-(\d{2}-\d{2})[ T](\d{2}:\d{2})/);
+  return m ? m[1] + " " + m[2] : String(v);
+}
+function shortDate(v){
+  if (!hasVal(v)) return "-";
+  const m = String(v).match(/^\d{4}-(\d{2}-\d{2})$/);
+  return m ? m[1] : String(v);
+}
+function fmtPct2(v){
+  const n = toNum(v);
+  if (n === null) return "-";
+  return (n > 0 ? "+" : "") + n.toFixed(2) + "%";
+}
+function chgInfo(v){
+  const n = toNum(v);
+  if (n === null) return { cls: "flat", arrow: "—", word: "보합" };
+  if (n > 0) return { cls: "up", arrow: "▲", word: "상승" };
+  if (n < 0) return { cls: "down", arrow: "▼", word: "하락" };
+  return { cls: "flat", arrow: "—", word: "보합" };
+}
+function chgHtml(obj){
+  if (!obj || (!hasVal(obj.change) && !hasVal(obj.change_pct))) return `<span class="chg flat">전일 대비 —</span>`;
+  const info = chgInfo(obj.change_pct);
+  const amt = toNum(obj.change);
+  const amtText = amt === null ? "" : Math.abs(amt).toLocaleString("ko-KR");
+  return `<span class="chg ${info.cls}">${info.arrow} ${amtText} (${fmtPct2(obj.change_pct)})</span>`;
+}
+function chgPill(obj){
+  const info = chgInfo(obj ? obj.change_pct : null);
+  return `<span class="chg-pill ${info.cls}">${info.arrow} ${fmtPct2(obj ? obj.change_pct : null)} ${info.word}</span>`;
+}
+function statusLabel(st){
+  if (!hasVal(st)) return "";
+  const u = String(st).toUpperCase();
+  if (u === "OPEN") return `<span class="status-pill open">장중</span>`;
+  if (u === "CLOSE") return `<span class="status-pill">장마감</span>`;
+  return `<span class="status-pill">${esc(st)}</span>`;
+}
+function chartFor(code, period){
+  if (!CHARTS || !CHARTS.charts) return null;
+  const c = CHARTS.charts[String(code)];
+  if (!c) return null;
+  const d = c[period];
+  return (d && Array.isArray(d.points) && d.points.length >= 2) ? d : null;
+}
+function sparklineHtml(s){
+  const ch = chartFor(s.code || stockId(s), "day");
+  if (!ch) return "";
+  const closes = ch.points.slice(-20).map((p) => toNum(p[4])).filter((v) => v !== null);
+  if (closes.length < 2) return "";
+  const start = closes[0], end = closes[closes.length - 1];
+  const pct = start ? (end / start - 1) * 100 : null;
+  const cls = pct === null ? "flat" : (pct > 0 ? "up" : (pct < 0 ? "down" : "flat"));
+  const min = Math.min(...closes), max = Math.max(...closes);
+  const span = (max - min) || Math.max(1, Math.abs(max) * 0.01);
+  const W = 92, H = 32, padY = 3;
+  const stepX = W / (closes.length - 1);
+  const xy = closes.map((v, i) => [i * stepX, padY + (H - padY * 2) * (1 - (v - min) / span)]);
+  const line = xy.map(([x, y]) => x.toFixed(1) + "," + y.toFixed(1)).join(" ");
+  const area = xy[0][0].toFixed(1) + "," + H + " " + line + " " + xy[xy.length - 1][0].toFixed(1) + "," + H;
+  return `<div class="sc-spark">
+      <svg class="spark ${cls}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+        <polygon points="${area}" fill="currentColor" opacity="0.14"></polygon>
+        <polyline points="${line}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></polyline>
+      </svg>
+      <span class="spark-lbl ${cls}">일봉 20일 ${esc(fmtPct(pct))}</span>
+    </div>`;
+}
+
 function stocksAll(){ return (DATA && Array.isArray(DATA.stocks)) ? DATA.stocks : []; }
 function catsAll(){ return (DATA && Array.isArray(DATA.categories)) ? DATA.categories : []; }
 function catName(id){
@@ -362,6 +507,7 @@ function switchTab(tab, opts){
   document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
   try { localStorage.setItem(TAB_KEY, tab); } catch(e){}
   if (!(opts && opts.keepScroll)) window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+  if (tab === "detail") renderChart();
 }
 
 function cardHtml(s){
@@ -370,6 +516,7 @@ function cardHtml(s){
   const cat = s.category;
   const priceText = hasVal(s.price) ? fmtPrice(s.price) : "-";
   const baseDate = s.price_date || (DATA && DATA.base_date) || "";
+  const naver = naverStockUrl(s.code || id);
   return `
   <article class="stock-card" data-open="${esc(id)}" tabindex="0" role="button" aria-label="${esc(s.name)} 상세 보기">
     <div class="sc-top">
@@ -380,8 +527,14 @@ function cardHtml(s){
       <button type="button" class="star-btn ${watched ? "on" : ""}" data-star="${esc(id)}" aria-label="${watched ? "관심 해제" : "관심 담기"}">${watched ? "★" : "☆"}</button>
     </div>
     <div class="sc-price-row">
-      <span class="sc-price">${priceText}</span>
-      <span class="sc-price-meta">기준일 ${esc(baseDate || "-")}${hasVal(s.market_cap_eok) ? " · 시총 " + esc(fmtEok(s.market_cap_eok)) : ""}</span>
+      <div class="sc-price-main">
+        <div class="sc-price-line">
+          <span class="sc-price">${priceText}</span>
+          ${chgHtml(s)}
+        </div>
+        <span class="sc-price-meta">시세 ${esc(shortDate(baseDate))} ${statusLabel(s.market_status)}${hasVal(s.market_cap_eok) ? " · 시총 " + esc(fmtEok(s.market_cap_eok)) : ""}</span>
+      </div>
+      ${sparklineHtml(s)}
     </div>
     <div class="stat-grid">
       <div class="stat"><div class="stat-k">52주 고점 대비</div><div class="stat-v ${pctClass(s.drawdown_52w)}">${esc(fmtPct(s.drawdown_52w))}</div></div>
@@ -396,7 +549,7 @@ function cardHtml(s){
     </div>
     ${hasVal(s.reason) ? `<div class="reason"><b>💡 한 줄 이유</b>${esc(s.reason)}</div>` : ""}
     ${hasVal(s.risk) ? `<div class="risk"><b>⚠️ 핵심 리스크</b>${esc(s.risk)}</div>` : ""}
-    <div class="sc-foot"><span></span><span>자세히 보기 →</span></div>
+    <div class="sc-foot">${naver ? `<a class="naver-link" href="${naver}" target="_blank" rel="noopener" data-naver>네이버 증권 ↗</a>` : "<span></span>"}<span>자세히 보기 →</span></div>
   </article>`;
 }
 
@@ -497,18 +650,21 @@ function bindCards(root){
   root.querySelectorAll("[data-star]").forEach((b) => {
     b.onclick = (e) => { e.stopPropagation(); toggleWatch(b.dataset.star); };
   });
+  root.querySelectorAll("[data-naver]").forEach((a) => {
+    a.onclick = (e) => { e.stopPropagation(); };
+  });
   root.querySelectorAll("[data-open]").forEach((el) => {
     const open = () => openDetail(el.dataset.open);
-    el.onclick = (e) => { if (e.target.closest("[data-star]")) return; open(); };
-    el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } };
+    el.onclick = (e) => { if (e.target.closest("[data-star],[data-naver]")) return; open(); };
+    el.onkeydown = (e) => { if ((e.key === "Enter" || e.key === " ") && !e.target.closest("[data-naver]")) { e.preventDefault(); open(); } };
   });
 }
 
 function openDetail(id){
   selectedId = String(id);
   try { localStorage.setItem(LAST_KEY, selectedId); } catch(e){}
-  renderDetail();
   switchTab("detail");
+  renderDetail();
 }
 
 function renderDetail(){
@@ -524,7 +680,9 @@ function renderDetail(){
   const dd = toNum(s.drawdown_52w);
   const ddPct = dd === null ? 0 : Math.min(100, Math.max(0, Math.abs(dd)));
   const extra = Array.isArray(s.extra) ? s.extra.filter((x) => x && hasVal(x.v)) : [];
-  const naverUrl = s.code ? `https://finance.naver.com/item/main.naver?code=${encodeURIComponent(s.code)}` : "";
+  const naverUrl = naverStockUrl(s.code || id);
+  const chartTabsHtml = PERIOD_ORDER.map((k) =>
+    `<button type="button" class="chart-tab ${chartPeriod === k ? "active" : ""}" data-period="${k}" role="tab">${PERIOD_LABEL[k]}</button>`).join("");
   box.innerHTML = `
   <div class="card">
     <div class="detail-head">
@@ -535,11 +693,18 @@ function renderDetail(){
       <button type="button" class="star-btn ${watched ? "on" : ""}" data-star="${esc(id)}" aria-label="${watched ? "관심 해제" : "관심 담기"}">${watched ? "★" : "☆"}</button>
     </div>
     <div class="detail-price">${esc(hasVal(s.price) ? fmtPrice(s.price) : "-")}</div>
-    <div class="detail-meta">기준일 ${esc(baseDate)} · 시가총액 ${esc(fmtEok(s.market_cap_eok))}${hasVal(s.sector) ? " · " + esc(s.sector) : ""}</div>
+    <div class="detail-chg">${chgHtml(s)} ${statusLabel(s.market_status)} <span class="card-note">시세 ${esc(shortDate(baseDate))} 기준</span></div>
+    <div class="detail-meta">시가총액 ${esc(fmtEok(s.market_cap_eok))}${hasVal(s.sector) ? " · " + esc(s.sector) : ""}</div>
     <div class="detail-actions">
       <button type="button" class="btn ${watched ? "starred" : "primary"}" data-star="${esc(id)}">${watched ? "★ 관심 해제" : "☆ 관심 담기"}</button>
-      ${naverUrl ? `<a class="btn" href="${naverUrl}" target="_blank" rel="noopener">네이버 금융에서 보기 ↗</a>` : ""}
+      ${naverUrl ? `<a class="btn" href="${naverUrl}" target="_blank" rel="noopener" data-naver>네이버 증권에서 보기 ↗</a>` : ""}
     </div>
+  </div>
+
+  <div class="card" id="chartCard">
+    <div class="card-title" style="margin-bottom:2px;"><span>📈 가격 차트</span><span class="card-note">기간 탭 · 그래프를 훑으면 가격 표시</span></div>
+    <div class="chart-tabs" id="chartTabs" role="tablist" aria-label="차트 기간">${chartTabsHtml}</div>
+    <div id="chartBody"></div>
   </div>
 
   ${hasVal(s.risk) ? `<div class="risk-banner"><b>⚠️ 핵심 리스크 — 매수 전 꼭 확인</b>${esc(s.risk)}</div>` : ""}
@@ -601,6 +766,149 @@ function renderDetail(){
   box.querySelectorAll("[data-star]").forEach((b) => {
     b.onclick = (e) => { e.stopPropagation(); toggleWatch(b.dataset.star); };
   });
+  box.querySelectorAll("[data-naver]").forEach((a) => { a.onclick = (e) => e.stopPropagation(); });
+  box.querySelectorAll("#chartTabs [data-period]").forEach((b) => {
+    b.onclick = () => { chartPeriod = b.dataset.period; renderChart(); };
+  });
+  renderChart();
+}
+
+function chartSvgHtml(s, ch){
+  const pts = ch.points;
+  const n = pts.length;
+  if (n < 2) return "";
+  const closes = pts.map((p) => toNum(p[4]));
+  const highs = pts.map((p, i) => { const v = toNum(p[2]); return v === null ? closes[i] : v; });
+  const lows = pts.map((p, i) => { const v = toNum(p[3]); return v === null ? closes[i] : v; });
+  const min = Math.min(...lows), max = Math.max(...highs);
+  const span = (max - min) || Math.max(1, Math.abs(max) * 0.01);
+  const holder = $("chartBody");
+  const cssW = Math.max(280, Math.round((holder && holder.clientWidth) || 340));
+  const W = cssW;
+  const H = Math.round(Math.min(270, Math.max(188, cssW * 0.58)));
+  const PL = CHART_PAD.l, PR = CHART_PAD.r, PT = CHART_PAD.t, PB = CHART_PAD.b;
+  const plotW = W - PL - PR, plotH = H - PT - PB;
+  const stepX = plotW / (n - 1);
+  const xOf = (i) => PL + i * stepX;
+  const yOf = (v) => PT + plotH * (1 - (v - min) / span);
+  const cls = chgInfo(ch.change_pct).cls;
+  const line = closes.map((v, i) => (i === 0 ? "M" : "L") + xOf(i).toFixed(1) + "," + yOf(v).toFixed(1)).join(" ");
+  const bottom = (PT + plotH).toFixed(1);
+  const area = line + " L" + xOf(n - 1).toFixed(1) + "," + bottom + " L" + xOf(0).toFixed(1) + "," + bottom + " Z";
+  const start = toNum(ch.start_price);
+  const startY = start === null ? null : yOf(start);
+  const grid = [0, 0.5, 1].map((fr) => {
+    const y = (PT + plotH * fr).toFixed(1);
+    return `<line x1="${PL}" y1="${y}" x2="${PL + plotW}" y2="${y}" stroke="var(--line)" stroke-width="1"/>`;
+  }).join("");
+  const shortT = (t) => {
+    const str = String(t);
+    if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(str)) return str.slice(5);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str.slice(5);
+    if (/^\d{4}-\d{2}$/.test(str)) return str.slice(2).replace("-", ".");
+    return str;
+  };
+  const midIdx = Math.floor((n - 1) / 2);
+  const xLabels = `<text x="${PL}" y="${H - 10}" class="ch-txt" text-anchor="start">${esc(shortT(pts[0][0]))}</text>`
+    + `<text x="${xOf(midIdx).toFixed(1)}" y="${H - 10}" class="ch-txt" text-anchor="middle">${esc(shortT(pts[midIdx][0]))}</text>`
+    + `<text x="${PL + plotW}" y="${H - 10}" class="ch-txt" text-anchor="end">${esc(shortT(pts[n - 1][0]))}</text>`;
+  const yMax = `<text x="${PL + plotW}" y="${PT + 1}" class="ch-txt ch-halo" text-anchor="end">${esc(fmtPrice(max))}</text>`;
+  const yMin = `<text x="${PL + plotW}" y="${(PT + plotH - 4).toFixed(1)}" class="ch-txt ch-halo" text-anchor="end">${esc(fmtPrice(min))}</text>`;
+  const startLine = startY === null ? "" : `<line x1="${PL}" y1="${startY.toFixed(1)}" x2="${PL + plotW}" y2="${startY.toFixed(1)}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 4" opacity="0.5"/>`;
+  return `
+  <div class="chart-fig">
+    <svg class="chart-svg ${cls}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(s.name)} ${esc(PERIOD_LABEL[chartPeriod] || "")} 가격 차트">
+      <defs>
+        <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="currentColor" stop-opacity="0.26"/>
+          <stop offset="100%" stop-color="currentColor" stop-opacity="0.02"/>
+        </linearGradient>
+      </defs>
+      ${grid}
+      ${startLine}
+      <path d="${area}" fill="url(#chartGrad)"/>
+      <path d="${line}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="${xOf(n - 1).toFixed(1)}" cy="${yOf(closes[n - 1]).toFixed(1)}" r="4" fill="currentColor"/>
+      <line id="chCross" x1="${PL}" y1="${PT}" x2="${PL}" y2="${PT + plotH}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="2 3" opacity="0"/>
+      <circle id="chDot" cx="0" cy="0" r="5" fill="currentColor" stroke="var(--surface)" stroke-width="2" opacity="0"/>
+      ${yMax}${yMin}${xLabels}
+    </svg>
+    <div class="chart-tip" id="chartTip"></div>
+  </div>`;
+}
+
+function bindChartPointer(body, ch){
+  const fig = body.querySelector(".chart-fig");
+  if (!fig) return;
+  const svg = fig.querySelector(".chart-svg");
+  const cross = svg.querySelector("#chCross");
+  const dot = svg.querySelector("#chDot");
+  const tip = fig.querySelector("#chartTip");
+  const pts = ch.points;
+  const n = pts.length;
+  const closes = pts.map((p) => toNum(p[4]));
+  const highs = pts.map((p, i) => { const v = toNum(p[2]); return v === null ? closes[i] : v; });
+  const lows = pts.map((p, i) => { const v = toNum(p[3]); return v === null ? closes[i] : v; });
+  const min = Math.min(...lows), max = Math.max(...highs);
+  const span = (max - min) || Math.max(1, Math.abs(max) * 0.01);
+  const W = svg.viewBox.baseVal.width, H = svg.viewBox.baseVal.height;
+  const PL = CHART_PAD.l, PR = CHART_PAD.r, PT = CHART_PAD.t, PB = CHART_PAD.b;
+  const plotW = W - PL - PR, plotH = H - PT - PB;
+  const stepX = plotW / (n - 1);
+  const start = toNum(ch.start_price);
+  const showAt = (clientX) => {
+    const rect = svg.getBoundingClientRect();
+    if (!rect.width) return;
+    const vx = ((clientX - rect.left) / rect.width) * W;
+    let idx = Math.round((vx - PL) / (stepX || 1));
+    idx = Math.max(0, Math.min(n - 1, idx));
+    const x = PL + idx * stepX;
+    const y = PT + plotH * (1 - (closes[idx] - min) / span);
+    cross.setAttribute("x1", x.toFixed(1)); cross.setAttribute("x2", x.toFixed(1)); cross.setAttribute("opacity", "0.85");
+    dot.setAttribute("cx", x.toFixed(1)); dot.setAttribute("cy", y.toFixed(1)); dot.setAttribute("opacity", "1");
+    const vsStart = start ? (closes[idx] / start - 1) * 100 : null;
+    tip.innerHTML = `<b>${esc(pts[idx][0])}</b>${esc(fmtPrice(closes[idx]))}${vsStart === null ? "" : ` <span style="opacity:.8">(${esc(fmtPct(vsStart))})</span>`}`;
+    tip.classList.add("show");
+    const px = (x / W) * rect.width;
+    tip.style.left = Math.max(54, Math.min(rect.width - 54, px)) + "px";
+    tip.style.top = Math.max(32, (y / H) * rect.height) + "px";
+  };
+  const hide = () => { cross.setAttribute("opacity", "0"); dot.setAttribute("opacity", "0"); tip.classList.remove("show"); };
+  svg.addEventListener("pointerdown", (e) => showAt(e.clientX));
+  svg.addEventListener("pointermove", (e) => showAt(e.clientX));
+  svg.addEventListener("pointerleave", hide);
+  svg.addEventListener("pointercancel", hide);
+  svg.addEventListener("pointerup", (e) => { if (e.pointerType && e.pointerType !== "mouse") setTimeout(hide, 2600); });
+}
+
+function renderChart(){
+  const body = $("chartBody");
+  if (!body) return;
+  document.querySelectorAll("#chartTabs [data-period]").forEach((b) => b.classList.toggle("active", b.dataset.period === chartPeriod));
+  const s = selectedId ? findStock(selectedId) : null;
+  if (!s) { body.innerHTML = ""; return; }
+  const code = s.code || stockId(s);
+  const ch = chartFor(code, chartPeriod);
+  const label = PERIOD_LABEL[chartPeriod] || chartPeriod;
+  if (!ch || !Array.isArray(ch.points) || ch.points.length < 2) {
+    body.innerHTML = `<div class="chart-empty">${esc(label)} 차트 데이터를 아직 불러오지 못했어요.<br>잠시 후 🔄 새로고침을 눌러 보세요. (없는 데이터를 임의로 만들지 않아요)</div>`;
+    return;
+  }
+  const rangeText = ch.first_time + " ~ " + ch.last_time + " · " + ch.bars + "개 " + label + "봉";
+  body.innerHTML = `
+    <div class="chart-summary">
+      ${chgPill(ch)}
+      <span class="chart-range">시작 <b>${esc(fmtPrice(ch.start_price))}</b> → 현재 <b>${esc(fmtPrice(ch.end_price))}</b></span>
+    </div>
+    ${chartSvgHtml(s, ch)}
+    <div class="chart-stats">
+      <div class="stat"><div class="stat-k">구간 고가</div><div class="stat-v">${esc(fmtPrice(ch.high))}</div></div>
+      <div class="stat"><div class="stat-k">구간 저가</div><div class="stat-v">${esc(fmtPrice(ch.low))}</div></div>
+      <div class="stat"><div class="stat-k">${esc(label)} 봉</div><div class="stat-v">${esc(String(ch.bars))}개</div></div>
+    </div>
+    <div class="card-note" style="margin-top:8px;line-height:1.5;">${esc(PERIOD_NOTE[chartPeriod] || "")} · ${esc(rangeText)}${ch.stale ? " · ⚠️ 최신 갱신 실패로 이전 차트 표시" : ""}${CHARTS && CHARTS.updated_at ? " · 차트 " + esc(shortUpdated(CHARTS.updated_at)) + " 기준" : ""}</div>
+  `;
+  bindChartPointer(body, ch);
 }
 
 function renderWatch(){
@@ -619,35 +927,50 @@ function renderWatch(){
 function renderCriteria(){
   if (!DATA) return;
   const base = DATA.base_date || "-";
-  $("criteriaDate").textContent = "기준일 " + base;
+  const upd = shortUpdated(DATA.updated_at);
+  $("criteriaDate").textContent = "시세 " + upd + " 기준";
   const rows = [
-    ["데이터 기준일", DATA.base_date_label || base],
+    ["재무·스크리닝 기준일", DATA.base_date_label || base],
+    ["시세 기준 시각", (DATA.updated_at || "-") + " KST · GitHub Actions 자동 갱신"],
+    ["시세 출처", DATA.price_source || "네이버 증권 모바일 API(m.stock.naver.com)"],
+    ["차트 출처", (CHARTS && CHARTS.source) || "-"],
     ["추천 종목 수", stocksAll().length + "종목"],
     ["업종 카테고리", catsAll().map((c) => (c.emoji ? c.emoji + " " : "") + c.name).join(" · ") || "-"],
-    ["출처", DATA.source || "-"],
-    ["갱신", DATA.updated_at || "-"]
+    ["재무 데이터 출처", DATA.source || "-"]
   ];
   $("sourceTable").innerHTML = rows.map((r) => `<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join("");
   const mkt = Array.isArray(DATA.market) ? DATA.market : [];
-  $("marketDate").textContent = base;
+  $("marketDate").textContent = "시세 " + upd + " 기준";
   if (mkt.length) {
-    $("marketTable").innerHTML = `<table class="kv-table">${mkt.map((m) => `<tr><th>${esc(m.name)}</th><td>${esc(hasVal(m.close) ? Number(m.close).toLocaleString("ko-KR") : "-")} <span style="color:var(--muted);font-weight:600;">· 고점 대비</span> <span style="color:var(--down);">${esc(fmtPct(m.drawdown_52w))}</span></td></tr><tr><th style="padding-top:0;font-size:11.5px;border-bottom:none;">${esc(m.name)} 최근 수익률</th><td style="padding-top:0;border-bottom:1px solid var(--line);font-size:12px;">1개월 <span class="${pctClass(m.return_1m)}">${esc(fmtPct(m.return_1m))}</span> · 3개월 <span class="${pctClass(m.return_3m)}">${esc(fmtPct(m.return_3m))}</span> · 6개월 <span class="${pctClass(m.return_6m)}">${esc(fmtPct(m.return_6m))}</span></td></tr>`).join("")}</table>`;
+    $("marketTable").innerHTML = `<table class="kv-table">${mkt.map((m) => `<tr>
+      <th>${esc(m.name)} ${statusLabel(m.market_status)}<div class="mkt-sub">최근 수익률</div></th>
+      <td>
+        <div class="mkt-close">${esc(hasVal(m.close) ? Number(m.close).toLocaleString("ko-KR") : "-")} ${chgHtml(m)}</div>
+        <div class="mkt-sub">52주 고점 대비 <span class="${pctClass(m.drawdown_52w)}">${esc(fmtPct(m.drawdown_52w))}</span></div>
+        <div class="mkt-sub">1개월 <span class="${pctClass(m.return_1m)}">${esc(fmtPct(m.return_1m))}</span> · 3개월 <span class="${pctClass(m.return_3m)}">${esc(fmtPct(m.return_3m))}</span> · 6개월 <span class="${pctClass(m.return_6m)}">${esc(fmtPct(m.return_6m))}</span></div>
+      </td></tr>`).join("")}</table>`;
   } else {
     $("marketTable").innerHTML = "";
   }
   $("marketNote").textContent = DATA.market_description || "";
+  const nextNote = $("nextUpdateNote");
+  if (nextNote) nextNote.textContent = "시세·차트는 평일 장중(09:00~15:30) 30분마다, 15:40 마감, 20:05 애프터마켓 마감 후 GitHub Actions가 자동 갱신해요(초 단위 호가창은 아니에요). 재무·스크리닝 수치는 새로 스크리닝할 때 바뀝니다. 🔄 새로고침을 누르면 지금 바로 최신 데이터를 다시 받아요.";
 }
 
 function renderHeader(){
   if (!DATA) return;
   const base = DATA.base_date || "-";
+  const upd = shortUpdated(DATA.updated_at);
   const n = stocksAll().length;
   const c = catsAll().filter((x) => stocksAll().some((s) => s.category === x.id)).length;
-  $("heroSub").textContent = `국내 저점 매수 후보 · 기준일 ${base} · ${n}종목 · ${c}개 업종`;
-  $("baseDateTop").textContent = DATA.base_date_label || base;
+  $("heroSub").textContent = `국내 저점 매수 후보 · ${n}종목 · ${c}개 업종 · 시세 ${upd}`;
+  $("updatedLine").innerHTML = `<span class="dot"></span>${esc(upd)} 기준 · 평일 장중 30분 자동 갱신`;
+  $("baseDateTop").textContent = upd;
   const fb = $("footbar");
-  if (fb) fb.textContent = `기준일 ${DATA.base_date_label || base} · 다음 갱신은 스크리닝을 새로 돌릴 때 · 투자 판단은 본인 몫이며 정보 정리 도구입니다.`;
+  if (fb) fb.textContent = `시세 ${upd} 기준 · 평일 장중 30분마다 자동 갱신 · 투자 판단은 본인 몫이며 정보 정리 도구입니다.`;
   if (hasVal(DATA.market_note)) $("heroNote").textContent = DATA.market_note;
+  const ld = $("listDisclaimer");
+  if (ld) ld.textContent = `※ 재무·스크리닝은 ${base} 기준, 시세는 ${upd} 기준 · 기계적 스크리닝 결과이며 추천·수익 보장이 아니에요.`;
 }
 
 function renderAll(){
@@ -661,10 +984,11 @@ function renderAll(){
   renderCriteria();
 }
 
-async function loadData(){
+async function loadData(bust){
   listError = "";
+  const q = bust ? `?t=${bust}` : `?v=${APP_VERSION}`;
   try {
-    const res = await fetch(`./data/stocks.json?v=${APP_VERSION}`, { cache: "no-store" });
+    const res = await fetch(`./data/stocks.json${q}`, { cache: "no-store" });
     if (!res.ok) throw new Error("HTTP " + res.status);
     DATA = await res.json();
   } catch (e) {
@@ -677,8 +1001,40 @@ async function loadData(){
       DATA = DATA || { categories: [], stocks: [] };
     }
   }
+  try {
+    const resC = await fetch(`./data/charts.json${q}`, { cache: "no-store" });
+    if (resC.ok) {
+      const c = await resC.json();
+      if (c && c.charts) CHARTS = c;
+    }
+  } catch (e) { /* 차트가 없어도 목록·시세는 그대로 보여 준다 */ }
   if (!selectedId) { try { selectedId = localStorage.getItem(LAST_KEY); } catch(e){} }
   renderAll();
+}
+
+let toastTimer = null;
+function showToast(msg){
+  const t = $("toast");
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
+}
+
+async function refreshNow(){
+  if (refreshing) return;
+  refreshing = true;
+  const btn = $("refreshBtn");
+  if (btn) { btn.classList.add("spinning"); btn.disabled = true; }
+  try {
+    await loadData(Date.now());
+    if (listError) showToast("⚠️ 새 데이터를 받지 못했어요. 연결을 확인해 주세요.");
+    else showToast("🔄 새로고침 완료 · " + shortUpdated(DATA && DATA.updated_at) + " 기준");
+  } finally {
+    if (btn) { btn.classList.remove("spinning"); btn.disabled = false; }
+    refreshing = false;
+  }
 }
 
 document.querySelectorAll(".tab-btn").forEach((b) => { b.onclick = () => switchTab(b.dataset.tab); });
@@ -695,7 +1051,14 @@ $("stockSearch").addEventListener("input", () => {
   renderList();
 });
 $("searchClear").onclick = () => { $("stockSearch").value = ""; searchQ = ""; $("searchClear").style.display = "none"; renderList(); };
-$("refreshBtn").onclick = () => { location.href = location.pathname + "?v=" + Date.now(); };
+$("refreshBtn").onclick = refreshNow;
+
+// 차트는 화면 너비에 맞춰 그리므로 회전·리사이즈 때 다시 그린다
+let resizeTimer = null;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => { if (curTab === "detail" && selectedId) renderChart(); }, 200);
+});
 
 // Pull-to-refresh (top of page)
 (() => {
@@ -715,7 +1078,10 @@ $("refreshBtn").onclick = () => { location.href = location.pathname + "?v=" + Da
     if (!pulling) return;
     pulling = false;
     bar.classList.remove("active");
-    if (dist * 0.5 >= 55) { bar.classList.add("loading"); txt.textContent = "불러오는 중…"; bar.style.height = "46px"; setTimeout(() => location.reload(), 250); }
+    if (dist * 0.5 >= 55) {
+      bar.classList.add("loading"); txt.textContent = "불러오는 중…"; bar.style.height = "46px";
+      refreshNow().then(() => { bar.classList.remove("loading"); bar.style.height = "0px"; });
+    }
     else { bar.style.height = "0px"; }
   });
 })();
