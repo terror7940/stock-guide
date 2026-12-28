@@ -1,0 +1,52 @@
+name: 시세·차트 자동 갱신 (stock-guide)
+
+# 평일(월~금) 한국 시간(KST = UTC+9) 기준
+#   09:00~15:30 30분 간격 → UTC 00:00~06:30 30분 간격
+#   15:40 장 마감 후 정리   → UTC 06:40
+#   20:05 애프터마켓 마감   → UTC 11:05
+# 참고: GitHub cron은 정시(00분) 부하가 커서 몇 분~십몇 분 늦게 돌 수 있습니다.
+on:
+  schedule:
+    - cron: "0,30 0-6 * * 1-5"
+    - cron: "40 6 * * 1-5"
+    - cron: "5 11 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-prices
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Update prices and charts (네이버 증권 공개 API)
+        run: python3 scripts/update_prices.py
+
+      - name: Commit and push if data changed
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet -- data/; then
+            echo "변경된 시세·차트 데이터가 없어 커밋을 건너뜁니다."
+            exit 0
+          fi
+          STAMP=$(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M')
+          git add data/stocks.json data/charts.json
+          # 이 워크플로는 push 이벤트로 트리거되지 않으므로(workflow_dispatch·schedule뿐) 루프가 없습니다.
+          # [skip ci]를 넣으면 브랜치 기반 GitHub Pages 빌드까지 건너뛸 수 있어 넣지 않습니다.
+          git commit -m "chore(data): 시세·차트 자동 갱신 ${STAMP} KST"
+          git push
