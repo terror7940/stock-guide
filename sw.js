@@ -1,4 +1,4 @@
-const CACHE_NAME = "stock-guide-v7";
+const CACHE_NAME = "stock-guide-v8";
 const CORE_ASSETS = [
   "./",
   "./index.html",
